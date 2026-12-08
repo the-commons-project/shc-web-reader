@@ -49,7 +49,7 @@ import styles from './DocumentModal.module.css';
 import DOMPurify from 'dompurify';
 import { useLanguage } from './lib/LanguageContext';
 
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
+pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.mjs`;
 
 // +------------------+
 // | downloadDocument |
@@ -163,7 +163,7 @@ function DocumentModalDialog({ documents, currentIndex, setCurrentIndex, onClose
           return;
         } else if (docType === 'pdf') {
           const pdfData = b64_to_arr(document.base64Data);
-          const pdf = await pdfjs.getDocument({ data: pdfData }).promise;
+          const pdf = await pdfjs.getDocument({ data: pdfData, isEvalSupported: false }).promise;
 
           if (!cancelled) {
             setPdfDoc(pdf);
