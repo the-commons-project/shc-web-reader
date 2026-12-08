@@ -32,19 +32,20 @@ export default async function getDocSHX(fhir, doc) {
 
 async function scanPdf(doc, base64) {
   
-  const PdfjsLib = await import('pdfjs-dist/build/pdf');
-  const PdfjsWorker = await import('pdfjs-dist/build/pdf.worker.entry');
+  const PdfjsLib = await import('pdfjs-dist');
+  if (!PdfjsLib.GlobalWorkerOptions.workerSrc) {
+    PdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${PdfjsLib.version}/pdf.worker.min.mjs`;
+  }
 
-  return(await _scanPdf(doc, base64, PdfjsLib, PdfjsWorker));
+  return(await _scanPdf(doc, base64, PdfjsLib));
 }
 
-async function _scanPdf(doc, base64, PdfjsLib, PdfjsWorker) {
+async function _scanPdf(doc, base64, PdfjsLib) {
 
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
 
-  PdfjsLib.GlobalWorkerOptions.workerSrc = PdfjsWorker;
-  const pdf = await PdfjsLib.getDocument(b64_to_arr(base64)).promise;
+  const pdf = await PdfjsLib.getDocument({ data: b64_to_arr(base64), isEvalSupported: false }).promise;
 
   // only check first 2 pages of PDF (front or back of card)
   const pageCountMax = 2;
